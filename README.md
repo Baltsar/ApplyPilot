@@ -1,195 +1,145 @@
-<!-- logo here -->
+<!-- logo här -->
 
-> **⚠️ ApplyPilot** is the original open-source project, created by [Pickle-Pixel](https://github.com/Pickle-Pixel) and first published on GitHub on **February 17, 2026**. We are **not affiliated** with applypilot.app, useapplypilot.com, or any other product using the "ApplyPilot" name. These sites are **not associated with this project** and may misrepresent what they offer. If you're looking for the autonomous, open-source job application agent — you're in the right place.
+> ⚠️ ApplyPilot är det ursprungliga öppna projektet, skapat av [Pickle-Pixel](https://github.com/Pickle-Pixel) och publicerat på GitHub den **17 februari 2026**. Vi har ingen koppling till applypilot.app, useapplypilot.com eller andra kommersiella sajter som använder namnet. Den här forken riktar sig till den svenska arbetsmarknaden.
 
-# ApplyPilot
+# ApplyPilot (Sverige)
 
-**Applied to 1,000 jobs in 2 days. Fully autonomous. Open source.**
+**Automatiserar svenska jobbsökningar – från bevakning till färdiga ansökningar.**
 
-[![PyPI version](https://img.shields.io/pypi/v/applypilot?color=blue)](https://pypi.org/project/applypilot/)
-[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/downloads/)
-[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-green.svg)](LICENSE)
-[![GitHub stars](https://img.shields.io/github/stars/Pickle-Pixel/ApplyPilot?style=social)](https://github.com/Pickle-Pixel/ApplyPilot)
-[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/S6S01UL5IO)
-
-
-
-
-https://github.com/user-attachments/assets/7ee3417f-43d4-4245-9952-35df1e77f2df
-
+- Fem svenska jobbsajter + LinkedIn, Indeed och Workday-portaler.
+- Bedömning mot ditt CV enligt svensk rekryteringspraxis (kort CV, tydliga meriter, inga "cover letters" på amerikanskt sätt).
+- Skräddarsyr CV och personligt brev på svenska eller engelska beroende på rollen.
+- Fyller i ansökningar automatiskt via Claude Code + Playwright MCP – även formulär med BankID-förslag eller svenska adressfält.
 
 ---
 
-## What It Does
-
-ApplyPilot is a 6-stage autonomous job application pipeline. It discovers jobs across 5+ boards, scores them against your resume with AI, tailors your resume per job, writes cover letters, and **submits applications for you**. It navigates forms, uploads documents, answers screening questions, all hands-free.
-
-Three commands. That's it.
+## Snabbstart
 
 ```bash
 pip install applypilot
 pip install --no-deps python-jobspy && pip install pydantic tls-client requests markdownify regex
-applypilot init          # one-time setup: resume, profile, preferences, API keys
-applypilot doctor        # verify your setup — shows what's installed and what's missing
-applypilot run           # discover > enrich > score > tailor > cover letters
-applypilot run -w 4      # same but parallel (4 threads for discovery/enrichment)
-applypilot apply         # autonomous browser-driven submission
-applypilot apply -w 3    # parallel apply (3 Chrome instances)
-applypilot apply --dry-run  # fill forms without submitting
+applypilot init            # skapar profil, svenska sökningar och .env
+applypilot doctor          # kontrollerar Chrome, Claude Code och API-nycklar
+applypilot run             # discover → enrich → score → tailor → cover letter (svenska defaults)
+applypilot apply           # öppnar Chrome och skickar in ansökningar
 ```
 
-> **Why two install commands?** `python-jobspy` pins an exact numpy version in its metadata that conflicts with pip's resolver, but works fine at runtime with any modern numpy. The `--no-deps` flag bypasses the resolver; the second command installs jobspy's actual runtime dependencies. Everything except `python-jobspy` installs normally.
+> `python-jobspy` kräver `--no-deps` eftersom paketet låser en äldre numpy-version. Efteråt installeras beroendena separat.
 
 ---
 
-## Two Paths
+## Varför en svensk fork?
 
-### Full Pipeline (recommended)
-**Requires:** Python 3.11+, Node.js (for npx), Gemini API key (free), Claude Code CLI, Chrome
-
-Runs all 6 stages, from job discovery to autonomous application submission. This is the full power of ApplyPilot.
-
-### Discovery + Tailoring Only
-**Requires:** Python 3.11+, Gemini API key (free)
-
-Runs stages 1-5: discovers jobs, scores them, tailors your resume, generates cover letters. You submit applications manually with the AI-prepared materials.
+- **Jobbkällor**: Arbetsförmedlingen/Platsbanken, Blocket Jobb, Jobbsafari, Metrojobb och StepStone kräver andra sökparametrar än US/CA-boardar.
+- **Språk & format**: Svenska CV:n är kortare, konkreta och saknar personliga sammanfattningar i amerikansk stil. Tailorn håller sig till max två sidor, använder rubriker som "Erfarenhet" och "Utbildning" och bevarar personnummer/födelseår endast om du bett om det.
+- **Lön & kollektivavtal**: Löneintervall skrivs i SEK/mån med referens till Unionen/Almega spann. Scorern tar hänsyn till "fast tjänst", "tillsvidare" och hybridkrav.
+- **Ansökningssystem**: Förkonfigurerade Workday-portaler för Volvo, Ericsson, IKEA, Northvolt m.fl. samt svenska direktportaler med egna CSS-selectors.
 
 ---
 
-## The Pipeline
+## Pipeline
 
-| Stage | What Happens |
-|-------|-------------|
-| **1. Discover** | Scrapes 5 job boards (Indeed, LinkedIn, Glassdoor, ZipRecruiter, Google Jobs) + 48 Workday employer portals + 30 direct career sites |
-| **2. Enrich** | Fetches full job descriptions via JSON-LD, CSS selectors, or AI-powered extraction |
-| **3. Score** | AI rates every job 1-10 based on your resume and preferences. Only high-fit jobs proceed |
-| **4. Tailor** | AI rewrites your resume per job: reorganizes, emphasizes relevant experience, adds keywords. Never fabricates |
-| **5. Cover Letter** | AI generates a targeted cover letter per job |
-| **6. Auto-Apply** | Claude Code navigates application forms, fills fields, uploads documents, answers questions, and submits |
+| Steg | Vad som händer |
+|------|-----------------|
+| **1. Upptäck (Discover)** | Hämtar jobb från Arbetsförmedlingen, Blocket Jobb, Jobbsafari, StepStone Sverige, Metrojobb, Indeed.se, LinkedIn samt 40+ svenska Workday-portaler. |
+| **2. Berika (Enrich)** | Extraherar fullständig annons via JSON-LD, svenska CSS-mallar eller AI-extraktion – hanterar även annonstexter bakom cookie-väggar. |
+| **3. Poängsätt (Score)** | Gemini/OpenAI/LLM jämför mot din profil. Svenska nyckelord ("tillsvidare", "agilt", "produktbolag") väger tyngre. |
+| **4. Anpassa CV** | Skriver om CV:t i svensk layout: rubrikerna Erfarenhet, Kompetenser, Utbildning, Referenser (valbart) och kort kompetenssammanfattning. Bibehåller `resume_facts`. |
+| **5. Personligt brev** | Genererar ett kort personligt brev (max 250 ord) enligt svensk ton – inga "To whom it may concern". |
+| **6. Auto-apply** | Claude Code + Chrome navigerar svenska formulär (Workday, Teamtailor, Lever, Recruitee, ReachMee), laddar upp CV/PB, svarar på screeningfrågor och markerar resultat i dashboarden.
 
-Each stage is independent. Run them all or pick what you need.
-
----
-
-## ApplyPilot vs The Alternatives
-
-| Feature | ApplyPilot | AIHawk | Manual |
-|---------|-----------|--------|--------|
-| Job discovery | 5 boards + Workday + direct sites | LinkedIn only | One board at a time |
-| AI scoring | 1-10 fit score per job | Basic filtering | Your gut feeling |
-| Resume tailoring | Per-job AI rewrite | Template-based | Hours per application |
-| Auto-apply | Full form navigation + submission | LinkedIn Easy Apply only | Click, type, repeat |
-| Supported sites | Indeed, LinkedIn, Glassdoor, ZipRecruiter, Google Jobs, 46 Workday portals, 28 direct sites | LinkedIn | Whatever you open |
-| License | AGPL-3.0 | MIT | N/A |
+Varje steg kan köras separat: `applypilot run discover`, `applypilot run score`, `applypilot apply --dry-run` osv.
 
 ---
 
-## Requirements
+## Förkonfigurerade källor (urval)
 
-| Component | Required For | Details |
-|-----------|-------------|---------|
-| Python 3.11+ | Everything | Core runtime |
-| Node.js 18+ | Auto-apply | Needed for `npx` to run Playwright MCP server |
-| Gemini API key | Scoring, tailoring, cover letters | Free tier (15 RPM / 1M tokens/day) is enough |
-| Chrome/Chromium | Auto-apply | Auto-detected on most systems |
-| Claude Code CLI | Auto-apply | Install from [claude.ai/code](https://claude.ai/code) |
+**Jobbportaler**
+- Arbetsförmedlingen / Platsbanken
+- Blocket Jobb
+- Jobbsafari
+- StepStone Sverige
+- Metrojobb
+- Teknikjobb.se
+- LinkedIn Jobs (SE)
+- Indeed.se
 
-**Gemini API key is free.** Get one at [aistudio.google.com](https://aistudio.google.com). OpenAI and local models (Ollama/llama.cpp) are also supported.
+**Workday-portaler (38 st i `config/employers.yaml`)**
+- Volvo Group & Volvo Cars
+- Ericsson
+- IKEA
+- H&M Group
+- Northvolt
+- Scania
+- SKF
+- Tetra Pak
+- Vattenfall
+- Atlas Copco
+- ABB
+- Spotify m.fl.
 
-### Optional
+**Direkta karriärsidor**
+- Academic Work
+- Ants Tech Recruiters
+- Framtiden
+- TNG Group
+- Ada Digital
+- We Select-portaler
 
-| Component | What It Does |
-|-----------|-------------|
-| CapSolver API key | Solves CAPTCHAs during auto-apply (hCaptcha, reCAPTCHA, Turnstile, FunCaptcha). Without it, CAPTCHA-blocked applications just fail gracefully |
-
-> **Note:** python-jobspy is installed separately with `--no-deps` because it pins an exact numpy version in its metadata that conflicts with pip's resolver. It works fine with modern numpy at runtime.
+Listan uppdateras löpande; lägg till egna genom att redigera YAML-filerna.
 
 ---
 
-## Configuration
+## Svensk ansökningsstil
 
-All generated by `applypilot init`:
+- **CV**: Tailorn skriver rubrikerna "Profil", "Erfarenhet", "Utbildning", "Kompetenser" och "Språk". Valbar sektion för "Certifikat".
+- **Personligt brev**: Tre korta stycken (varför bolaget, vad du bidrar med, avslutning). Hälsning "Hej" + rekryterare/bolag.
+- **Lön**: `salary_expectation` anges i SEK/mån. Scorern sätter kontext (t.ex. "mål 55 000 kr/mån enligt Unionen nivå 3").
+- **Hybrid/distans**: Location-filtret förstår "Distans", "Hybrid", "På plats" och svenska ortnamn.
+
+---
+
+## Konfiguration
+
+Allt skapas av `applypilot init`:
 
 ### `profile.json`
-Your personal data in one structured file: contact info, work authorization, compensation, experience, skills, resume facts (preserved during tailoring), and EEO defaults. Powers scoring, tailoring, and form auto-fill.
+Svenskt exempel med personnummer (valfritt), adressformat, län och språknivåer. Används för auto-fill och tailoring.
 
 ### `searches.yaml`
-Job search queries, target titles, locations, boards. Run multiple searches with different parameters.
+Fördefinierade sökningar för "mjukvaruingenjör", "backendutvecklare", "ml-ingenjör" i Stockholm/Göteborg/Malmö + Distans. `country: Sweden`, `location_accept` fylld med svenska orter.
 
 ### `.env`
-API keys and runtime config: `GEMINI_API_KEY`, `LLM_MODEL`, `CAPSOLVER_API_KEY` (optional).
+LLM-inställningar (`GEMINI_API_KEY`, `LLM_MODEL`). Lägg till `CAPSOLVER_API_KEY` för svenska CAPTCHA-lösningar.
 
-### Package configs (shipped with ApplyPilot)
-- `config/employers.yaml` - Workday employer registry (48 preconfigured)
-- `config/sites.yaml` - Direct career sites (30+), blocked sites, base URLs, manual ATS domains
-- `config/searches.example.yaml` - Example search configuration
+### Paketkonfig (`src/applypilot/config/`)
+- `employers.yaml` – Workday-portaler i Sverige (Volvo, Northvolt, Tetra Pak ...)
+- `sites.yaml` – direktlänkar till svenska jobbsidor + blockerade ATS-domäner
+- `searches.example.yaml` – kan kopieras in om du vill börja om
 
 ---
 
-## How Stages Work
+## CLI – vanliga kommandon
 
-### Discover
-Queries Indeed, LinkedIn, Glassdoor, ZipRecruiter, Google Jobs via JobSpy. Scrapes 48 Workday employer portals (configurable in `employers.yaml`). Hits 30 direct career sites with custom extractors. Deduplicates by URL.
-
-### Enrich
-Visits each job URL and extracts the full description. 3-tier cascade: JSON-LD structured data, then CSS selector patterns, then AI-powered extraction for unknown layouts.
-
-### Score
-AI scores every job 1-10 against your profile. 9-10 = strong match, 7-8 = good, 5-6 = moderate, 1-4 = skip. Only jobs above your threshold proceed to tailoring.
-
-### Tailor
-Generates a custom resume per job: reorders experience, emphasizes relevant skills, incorporates keywords from the job description. Your `resume_facts` (companies, projects, metrics) are preserved exactly. The AI reorganizes but never fabricates.
-
-### Cover Letter
-Writes a targeted cover letter per job referencing the specific company, role, and how your experience maps to their requirements.
-
-### Auto-Apply
-Claude Code launches a Chrome instance, navigates to each application page, detects the form type, fills personal information and work history, uploads the tailored resume and cover letter, answers screening questions with AI, and submits. A live dashboard shows progress in real-time.
-
-The Playwright MCP server is configured automatically at runtime per worker. No manual MCP setup needed.
-
-```bash
-# Utility modes (no Chrome/Claude needed)
-applypilot apply --mark-applied URL    # manually mark a job as applied
-applypilot apply --mark-failed URL     # manually mark a job as failed
-applypilot apply --reset-failed        # reset all failed jobs for retry
-applypilot apply --gen --url URL       # generate prompt file for manual debugging
+```
+applypilot init                         # svensk uppsättning
+applypilot doctor                       # kontroll av miljö och beroenden
+applypilot run discover                 # endast sökningar
+applypilot run enrich                   # hämta fullständiga annonser
+applypilot run score --min-score 7      # svensk scoring
+applypilot run tailor                   # skapa CV/Personligt brev
+applypilot apply --workers 3            # tre parallella Chrome-fönster
+applypilot apply --dry-run              # öva formulär utan att skicka in
+applypilot status                       # statistik (svenska källor)
+applypilot dashboard                    # interaktiv översikt på svenska
 ```
 
 ---
 
-## CLI Reference
+## Bidra
 
-```
-applypilot init                         # First-time setup wizard
-applypilot doctor                       # Verify setup, diagnose missing requirements
-applypilot run [stages...]              # Run pipeline stages (or 'all')
-applypilot run --workers 4              # Parallel discovery/enrichment
-applypilot run --stream                 # Concurrent stages (streaming mode)
-applypilot run --min-score 8            # Override score threshold
-applypilot run --dry-run                # Preview without executing
-applypilot run --validation lenient     # Relax validation (recommended for Gemini free tier)
-applypilot run --validation strict      # Strictest validation (retries on any banned word)
-applypilot apply                        # Launch auto-apply
-applypilot apply --workers 3            # Parallel browser workers
-applypilot apply --dry-run              # Fill forms without submitting
-applypilot apply --continuous           # Run forever, polling for new jobs
-applypilot apply --headless             # Headless browser mode
-applypilot apply --url URL              # Apply to a specific job
-applypilot status                       # Pipeline statistics
-applypilot dashboard                    # Open HTML results dashboard
-```
+Pull requests välkomnas – särskilt för fler svenska portaler, ATS-mallar eller förbättrade språkprompter. Följ riktlinjerna i [CONTRIBUTING.md](CONTRIBUTING.md) och öppna gärna ett issue innan större förändringar.
 
----
+## Licens
 
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup, coding standards, and PR guidelines.
-
----
-
-## License
-
-ApplyPilot is licensed under the [GNU Affero General Public License v3.0](LICENSE).
-
-You are free to use, modify, and distribute this software. If you deploy a modified version as a service, you must release your source code under the same license.
+AGPL-3.0 – om du driver din egen tjänst med forken måste källkoden publiceras.

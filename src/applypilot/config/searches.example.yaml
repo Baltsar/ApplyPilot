@@ -1,112 +1,99 @@
-# ApplyPilot search configuration
-# Copy to ~/.applypilot/searches.yaml and customize for your job search.
-# The wizard (applypilot init) generates a basic version automatically.
+# ApplyPilot Sverige – exempelkonfiguration
+# Kopiera till ~/.applypilot/searches.yaml och anpassa vid behov.
 
-# Search queries -- each has a query string and priority tier.
-# Tier 1: High-priority exact matches (searched first, highest precision)
-# Tier 2: Strong matches, broader scope
-# Tier 3: Wide net, high volume, lower precision
 queries:
-  - query: "software engineer"
+  # Tier 1 – specifika roller du verkligen vill ha
+  - query: "mjukvaruingenjör"
     tier: 1
-  - query: "backend engineer"
+  - query: "backendutvecklare"
     tier: 1
-  - query: "backend developer"
+  - query: "fullstackutvecklare"
     tier: 1
-  - query: "full stack developer"
+  - query: "systemutvecklare"
+    tier: 1
+
+  # Tier 2 – bredare men relevanta titlar
+  - query: "plattformingenjör"
     tier: 2
-  - query: "full stack engineer"
-    tier: 2
-  - query: "python developer"
-    tier: 2
-  - query: "python engineer"
-    tier: 2
-  - query: "DevOps engineer"
+  - query: "devopsingenjör"
     tier: 2
   - query: "site reliability engineer"
     tier: 2
-  - query: "platform engineer"
+  - query: "molnutvecklare"
     tier: 2
-  - query: "cloud engineer"
+  - query: "dataingenjör"
     tier: 2
-  - query: "data engineer"
+  - query: "ml-ingenjör"
     tier: 2
-  - query: "infrastructure engineer"
-    tier: 2
+
+  # Tier 3 – hög volym för att fylla pipen
   - query: "software developer"
     tier: 3
-  - query: "developer"
+  - query: "utvecklare"
     tier: 3
-  - query: "systems engineer"
+  - query: "automationsingenjör"
     tier: 3
-  - query: "automation engineer"
+  - query: "lösningsarkitekt"
     tier: 3
-  - query: "solutions engineer"
-    tier: 3
-  - query: "integration engineer"
-    tier: 3
-  - query: "ML engineer"
-    tier: 3
-  - query: "machine learning engineer"
-    tier: 3
-  - query: "AI engineer"
-    tier: 3
-  - query: "security engineer"
+  - query: "it-konsult"
     tier: 3
 
-# Locations to search
 locations:
-  - location: "San Francisco, CA"
+  - location: "Stockholm, Sverige"
     remote: false
-  - location: "Remote"
+  - location: "Göteborg, Sverige"
+    remote: false
+  - location: "Malmö, Sverige"
+    remote: false
+  - location: "Distans (Sverige)"
     remote: true
 
-# Location filtering -- accept/reject patterns for job location text
-location:
-  accept_patterns:
-    - "San Francisco"
-    - "Bay Area"
-    - "SF"
-    - "California"
-    - "CA"
-    - "Remote"
-    - "Anywhere"
-    - "United States"
-    - "US"
-    - "USA"
-  reject_patterns:
-    - "New York only"
-    - "Seattle only"
-    - "onsite only"
-    - "London, UK"
-    - "India"
-    - "Philippines"
+location_accept:
+  - "stockholm"
+  - "södermalm"
+  - "kista"
+  - "göteborg"
+  - "mölndal"
+  - "lindholmen"
+  - "malmö"
+  - "lund"
+  - "uppsala"
+  - "distans"
+  - "hybrid"
+  - "sverige"
 
-# Country for Indeed/LinkedIn/Google Jobs searches
-country: "USA"
+location_reject_non_remote:
+  - "oslo"
+  - "copenhagen"
+  - "helsinki"
+  - "berlin"
+  - "london"
+  - "warszawa"
+  - "india"
+  - "philippines"
+  - "south america"
 
-# JobSpy source boards (all available options shown)
+country: "Sweden"
+
 boards:
   - indeed
   - linkedin
   - glassdoor
-  - zip_recruiter
   - google
 
-# Search defaults
 defaults:
-  results_per_site: 100  # Max results per board per query
-  hours_old: 72          # Only jobs posted within this many hours
+  results_per_site: 80
+  hours_old: 96
+  country_indeed: "sweden"
 
-# Negative keywords -- skip jobs with these in the title (case-insensitive)
 exclude_titles:
-  - "senior director"
-  - "VP "
-  - "vice president"
-  - "chief"
+  - "praktik"
   - "intern"
-  - "internship"
-  - "co-op"
-  - "clearance required"
-  - "TS/SCI"
-  - "principal scientist"
+  - "trainee"
+  - "chef"
+  - "director"
+  - "vp "
+  - "vice president"
+  - "scientist"
+  - "cleared"
+  - "security clearance"

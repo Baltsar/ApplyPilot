@@ -84,12 +84,49 @@ def generate_dashboard(output_path: str | None = None) -> str:
 
     # Color map per site
     colors = {
-        "RemoteOK": "#10b981", "WelcomeToTheJungle": "#f59e0b",
-        "Job Bank Canada": "#3b82f6", "CareerJet Canada": "#8b5cf6",
-        "Hacker News Jobs": "#ff6600", "BuiltIn Remote": "#ec4899",
-        "TD Bank": "#00a651", "CIBC": "#c41f3e", "RBC": "#003168",
-        "indeed": "#2164f3", "linkedin": "#0a66c2",
-        "Dice": "#eb1c26", "Glassdoor": "#0caa41",
+        # Svenska portaler
+        "Arbetsförmedlingen": "#0f62fe",
+        "Arbetsformedlingen": "#0f62fe",
+        "Blocket Jobb": "#ff8c00",
+        "Jobbsafari": "#10b981",
+        "StepStone Sverige": "#9333ea",
+        "Metrojobb": "#c026d3",
+        "Teknikjobb": "#2563eb",
+        "CareerBuilder Sverige": "#16a34a",
+        "Ingenjörsjobb": "#dc2626",
+        "The Hub": "#14b8a6",
+        "Academic Work": "#0ea5e9",
+        "Ada Digital": "#d946ef",
+        "Ants Tech Recruiters": "#f97316",
+        "TNG Group": "#22d3ee",
+        "Framtiden": "#fb7185",
+        "WeWorkRemotely": "#f4b400",
+        "RemoteOK": "#10b981",
+        "Remotive": "#facc15",
+        "Hacker News Jobs": "#ff6600",
+        "BuiltIn Remote": "#ec4899",
+        "indeed": "#1d4ed8",
+        "Indeed": "#1d4ed8",
+        "Indeed.se": "#1d4ed8",
+        "linkedin": "#0a66c2",
+        "LinkedIn": "#0a66c2",
+        "LinkedIn Jobs (SE)": "#0a66c2",
+        # Svenska arbetsgivare i Workday
+        "Volvo Group": "#003057",
+        "Volvo Cars": "#1b365d",
+        "Ericsson": "#002561",
+        "Spotify": "#1db954",
+        "IKEA": "#0058a3",
+        "H&M Group": "#e01a24",
+        "Northvolt": "#154734",
+        "Scania": "#001b44",
+        "SKF": "#0060a9",
+        "Tetra Pak": "#0055a5",
+        "Vattenfall": "#ffcd00",
+        "ABB": "#ff0000",
+        "Atlas Copco": "#0086bf",
+        "Epiroc": "#f59e0b",
+        "SSAB": "#003e6b",
     }
 
     # Score distribution bar chart
@@ -117,7 +154,7 @@ def generate_dashboard(output_path: str | None = None) -> str:
         site_rows += f"""
         <div class="site-row">
           <div class="site-name" style="color:{color}">{escape(site)}</div>
-          <div class="site-nums">{s['total']} jobs &middot; {s['high_fit']} strong fit &middot; avg score {avg}</div>
+          <div class="site-nums">{s['total']} jobb &middot; {s['high_fit']} starka träffar &middot; snittpoäng {avg}</div>
           <div class="bar-track">
             <div class="bar-fill" style="width:{s['high_fit']/max(s['total'],1)*100}%;background:{color}"></div>
             <div class="bar-fill" style="width:{s['mid_fit']/max(s['total'],1)*100}%;background:{color}66"></div>
@@ -134,14 +171,18 @@ def generate_dashboard(output_path: str | None = None) -> str:
                 job_sections += "</div>"
             score_color = "#10b981" if score >= 7 else "#f59e0b"
             score_label = {
-                10: "Perfect Match", 9: "Excellent Fit", 8: "Strong Fit",
-                7: "Good Fit", 6: "Moderate+", 5: "Moderate",
-            }.get(score, f"Score {score}")
+                10: "Perfekt matchning",
+                9: "Exceptionellt bra",
+                8: "Stark träff",
+                7: "God match",
+                6: "Kan fungera",
+                5: "Bevakning",
+            }.get(score, f"Poäng {score}")
             count_at_score = score_dist.get(score, 0)
             job_sections += f"""
             <h2 class="score-header" style="border-color:{score_color}">
               <span class="score-badge" style="background:{score_color}">{score}</span>
-              {score_label} ({count_at_score} jobs)
+              {score_label} ({count_at_score} jobb)
             </h2>
             <div class="job-grid">"""
             current_score = score
@@ -163,6 +204,7 @@ def generate_dashboard(output_path: str | None = None) -> str:
         desc_preview = escape(j["full_description"] or "")[:300]
         full_desc_html = escape(j["full_description"] or "").replace("\n", "<br>")
         desc_len = len(j["full_description"] or "")
+        desc_len_str = f"{desc_len:,}".replace(",", " ")
 
         meta_parts = []
         meta_parts.append(
@@ -176,7 +218,7 @@ def generate_dashboard(output_path: str | None = None) -> str:
 
         apply_html = ""
         if apply_url:
-            apply_html = f'<a href="{apply_url}" class="apply-link" target="_blank">Apply</a>'
+            apply_html = f'<a href="{apply_url}" class="apply-link" target="_blank">Ansök</a>'
 
         job_sections += f"""
         <div class="job-card" data-score="{score}" data-site="{escape(j['site'] or '')}" data-location="{location.lower()}">
@@ -188,7 +230,7 @@ def generate_dashboard(output_path: str | None = None) -> str:
           {f'<div class="keywords-row">{escape(keywords)}</div>' if keywords else ''}
           {f'<div class="reasoning-row">{escape(reasoning)}</div>' if reasoning else ''}
           <p class="desc-preview">{desc_preview}...</p>
-          {"<details class='full-desc-details'><summary class='expand-btn'>Full Description (" + f'{desc_len:,}' + " chars)</summary><div class='full-desc'>" + full_desc_html + "</div></details>" if j["full_description"] else ""}
+          {"<details class='full-desc-details'><summary class='expand-btn'>Fullständig annons (" + desc_len_str + " tecken)</summary><div class='full-desc'>" + full_desc_html + "</div></details>" if j["full_description"] else ""}
           <div class="card-footer">{apply_html}</div>
         </div>"""
 
@@ -196,11 +238,11 @@ def generate_dashboard(output_path: str | None = None) -> str:
         job_sections += "</div>"
 
     html = f"""<!DOCTYPE html>
-<html lang="en">
+<html lang="sv">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ApplyPilot Dashboard</title>
+<title>ApplyPilot Sverige – Översikt</title>
 <style>
   * {{ margin: 0; padding: 0; box-sizing: border-box; }}
   body {{ font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; background: #0f172a; color: #e2e8f0; padding: 2rem; }}
@@ -301,33 +343,33 @@ def generate_dashboard(output_path: str | None = None) -> str:
 </head>
 <body>
 
-<h1>ApplyPilot Dashboard</h1>
-<p class="subtitle">{total} jobs &middot; {scored} scored &middot; {high_fit} strong matches (7+)</p>
+<h1>ApplyPilot Sverige</h1>
+<p class="subtitle">{total} jobb &middot; {scored} poängsatta &middot; {high_fit} starka matchningar (7+)</p>
 
 <div class="summary">
-  <div class="stat-card stat-total"><div class="stat-num">{total}</div><div class="stat-label">Total Jobs</div></div>
-  <div class="stat-card stat-ok"><div class="stat-num">{ready}</div><div class="stat-label">Ready (desc + URL)</div></div>
-  <div class="stat-card stat-scored"><div class="stat-num">{scored}</div><div class="stat-label">Scored by LLM</div></div>
-  <div class="stat-card stat-high"><div class="stat-num">{high_fit}</div><div class="stat-label">Strong Fit (7+)</div></div>
+  <div class="stat-card stat-total"><div class="stat-num">{total}</div><div class="stat-label">Totalt antal jobb</div></div>
+  <div class="stat-card stat-ok"><div class="stat-num">{ready}</div><div class="stat-label">Har beskrivning + ansökningslänk</div></div>
+  <div class="stat-card stat-scored"><div class="stat-num">{scored}</div><div class="stat-label">Bedömda av LLM</div></div>
+  <div class="stat-card stat-high"><div class="stat-num">{high_fit}</div><div class="stat-label">Starka träffar (7+)</div></div>
 </div>
 
 <div class="filters">
-  <span class="filter-label">Score:</span>
-  <button class="filter-btn active" onclick="filterScore(0)">All 5+</button>
-  <button class="filter-btn" onclick="filterScore(7)">7+ Strong</button>
-  <button class="filter-btn" onclick="filterScore(8)">8+ Excellent</button>
-  <button class="filter-btn" onclick="filterScore(9)">9+ Perfect</button>
-  <span class="filter-label" style="margin-left:1rem">Search:</span>
-  <input type="text" class="search-input" placeholder="Filter by title, site..." oninput="filterText(this.value)">
+  <span class="filter-label">Poäng:</span>
+  <button class="filter-btn active" onclick="filterScore(0)">Alla 5+</button>
+  <button class="filter-btn" onclick="filterScore(7)">7+ Stark</button>
+  <button class="filter-btn" onclick="filterScore(8)">8+ Utmärkt</button>
+  <button class="filter-btn" onclick="filterScore(9)">9+ Perfekt</button>
+  <span class="filter-label" style="margin-left:1rem">Sök:</span>
+  <input type="text" class="search-input" placeholder="Filtrera på titel, källa..." oninput="filterText(this.value)">
 </div>
 
 <div class="score-section">
   <div class="score-dist">
-    <h3>Score Distribution</h3>
+    <h3>Poängfördelning</h3>
     {score_bars}
   </div>
   <div class="sites-section">
-    <h3>By Source</h3>
+    <h3>Per källa</h3>
     {site_rows}
   </div>
 </div>
@@ -368,7 +410,7 @@ function applyFilters() {{
       card.classList.add('hidden');
     }}
   }});
-  document.getElementById('job-count').textContent = `Showing ${{shown}} of ${{total}} jobs`;
+  document.getElementById('job-count').textContent = `Visar ${{shown}} av ${{total}} jobb`;
 
   // Hide empty score groups
   document.querySelectorAll('.score-header').forEach(header => {{
@@ -391,7 +433,7 @@ applyFilters();
     out.write_text(html, encoding="utf-8")
 
     abs_path = str(out.resolve())
-    console.print(f"[green]Dashboard written to {abs_path}[/green]")
+    console.print(f"[green]Dashboard sparad till {abs_path}[/green]")
     return abs_path
 
 
@@ -402,5 +444,5 @@ def open_dashboard(output_path: str | None = None) -> None:
         output_path: Where to write the HTML file. Defaults to ~/.applypilot/dashboard.html.
     """
     path = generate_dashboard(output_path)
-    console.print("[dim]Opening in browser...[/dim]")
+    console.print("[dim]Öppnar i webbläsaren...[/dim]")
     webbrowser.open(f"file:///{path}")
